@@ -1,34 +1,47 @@
-import { Canvas } from '@react-three/fiber'
-import { Grid, OrbitControls } from '@react-three/drei'
+import { useState } from 'react'
+import { nesneOlustur } from './sahne.js'
+import AracCubugu from './components/AracCubugu.jsx'
+import Viewport from './components/Viewport.jsx'
+import Outliner from './components/Outliner.jsx'
 
 export default function App() {
+  // State (durum): değiştiğinde React'in ekranı yeniden çizdiği veriler.
+  // Sahnedeki tüm nesneler bu tek listede duruyor. Hem 3D görünüm hem Outliner bu listeyi okur.
+  const [nesneler, setNesneler] = useState(() => [nesneOlustur('kup', [])])
+  const [seciliId, setSeciliId] = useState(null)
+
+  function nesneEkle(tur) {
+    const yeni = nesneOlustur(tur, nesneler)
+    // State'i doğrudan değiştirmiyoruz (push yok); eski liste + yeni nesneden YENİ bir liste kuruyoruz.
+    setNesneler([...nesneler, yeni])
+    setSeciliId(yeni.id) // Blender'daki gibi yeni eklenen nesne seçili gelsin.
+  }
+
+  function gorunurlukDegistir(id) {
+    setNesneler(
+      nesneler.map((n) => (n.id === id ? { ...n, gorunur: !n.gorunur } : n)),
+    )
+  }
+
   return (
-    // <Canvas>: R3F'in 3D çizim alanı. İçine yazılan her şey HTML değil, 3D sahnenin parçasıdır.
-    // camera: kameranın başlangıç konumu [x, y, z] ve görüş açısı (fov, derece cinsinden).
-    <Canvas camera={{ position: [4, 3, 6], fov: 50 }}>
-      {/* Işıklar: ışık olmazsa standart materyalli nesneler simsiyah görünür. */}
-      <ambientLight intensity={0.4} />
-      <directionalLight position={[5, 10, 5]} intensity={1.2} />
+    <div className="duzen">
+      {/* tabIndex: panelin tıklanınca "odak" alabilmesi için. Aktif panel CSS'te çerçeveyle belli olur. */}
+      <header className="panel ust" tabIndex={0}>
+        <AracCubugu onEkle={nesneEkle} />
+      </header>
 
-      {/* Küp. mesh = şekil (geometry) + yüzey görünümü (material). */}
-      <mesh position={[0, 0.5, 0]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color="#4a90d9" />
-      </mesh>
+      <main className="panel viewport" tabIndex={0}>
+        <Viewport nesneler={nesneler} seciliId={seciliId} onSec={setSeciliId} />
+      </main>
 
-      {/* Zemindeki ızgara (drei'den hazır bileşen). Her kare 1 birim. */}
-      <Grid
-        args={[20, 20]}
-        cellSize={1}
-        sectionSize={5}
-        cellColor="#3a3a3a"
-        sectionColor="#5a5a5a"
-        infiniteGrid
-        fadeDistance={40}
-      />
-
-      {/* Fareyle kamerayı döndürme (sol tık), kaydırma (sağ tık) ve yakınlaştırma (tekerlek). */}
-      <OrbitControls makeDefault />
-    </Canvas>
+      <aside className="panel yan" tabIndex={0}>
+        <Outliner
+          nesneler={nesneler}
+          seciliId={seciliId}
+          onSec={setSeciliId}
+          onGorunurlukDegistir={gorunurlukDegistir}
+        />
+      </aside>
+    </div>
   )
 }
