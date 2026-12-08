@@ -20,8 +20,9 @@ export default function SahneNesnesi({ nesne, secili, onSec }) {
     >
       <Geometri tur={nesne.tur} />
       <meshStandardMaterial color={nesne.renk} />
-      {/* Seçili nesnenin etrafına Blender'daki gibi turuncu çerçeve çiz. */}
-      {secili && <Outlines thickness={0.04} color="#ffa500" />}
+      {/* Seçili nesnenin etrafına Blender'daki gibi turuncu çerçeve çiz.
+          thickness PİKSEL cinsinden: yakınlaşıp uzaklaşınca çerçeve hep aynı kalınlıkta görünür. */}
+      {secili && <Outlines thickness={3} color="#ffa500" />}
     </mesh>
   )
 }
