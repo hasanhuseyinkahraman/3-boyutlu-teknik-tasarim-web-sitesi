@@ -1,6 +1,8 @@
+import { useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Grid, Line, OrbitControls } from '@react-three/drei'
 import SahneNesnesi from './SahneNesnesi.jsx'
+import ModalIslem from './ModalIslem.jsx'
 
 // Izgaranın merkezden ne kadar uzağa kadar görüneceği (birim). Eksen çizgileri de bu uzunlukta.
 const IZGARA_YARICAP = 40
@@ -18,12 +20,30 @@ function Eksenler() {
   )
 }
 
-export default function Viewport({ nesneler, seciliId, onSec }) {
+export default function Viewport({
+  nesneler,
+  seciliId,
+  mod,
+  islem,
+  eksen,
+  onSec,
+  onDonusum,
+  onEksenDegis,
+  onIslemBitti,
+}) {
+  const seciliNesne = nesneler.find((n) => n.id === seciliId)
+
+  // Gizmonun kendisine erişim. Fare gizmonun üstündeyse gizmoRef.current.axis dolu olur ("X", "XY" gibi).
+  const gizmoRef = useRef(null)
+
   return (
     <Canvas
       camera={{ position: [6, 5, 9], fov: 50 }}
-      // Hiçbir nesneye denk gelmeyen tıklamada seçimi kaldır.
-      onPointerMissed={() => onSec(null)}
+      onPointerMissed={() => {
+        // Gizmoya yapılan tıklama hiçbir nesneye çarpmadığı için buraya düşer; seçimi kaldırma.
+        if (gizmoRef.current?.axis) return
+        onSec(null)
+      }}
     >
       <ambientLight intensity={0.4} />
       <directionalLight position={[5, 10, 5]} intensity={1.2} />
@@ -35,7 +55,11 @@ export default function Viewport({ nesneler, seciliId, onSec }) {
           key={nesne.id}
           nesne={nesne}
           secili={nesne.id === seciliId}
+          // Klavyeyle düzenleme sürerken gizmoyu gösterme; iki farklı araç aynı anda karışıklık yaratır.
+          mod={islem ? null : mod}
           onSec={onSec}
+          onDonusum={onDonusum}
+          gizmoRef={gizmoRef}
         />
       ))}
 
@@ -51,6 +75,20 @@ export default function Viewport({ nesneler, seciliId, onSec }) {
         fadeFrom={0}
       />
       <Eksenler />
+
+      {/* G / R / S ile başlatılan düzenleme. key: her yeni işlem sıfırdan başlasın. */}
+      {islem && seciliNesne && (
+        <ModalIslem
+          key={islem.id}
+          tip={islem.tip}
+          nesne={seciliNesne}
+          eksen={eksen}
+          onEksenDegis={onEksenDegis}
+          onGuncelle={(degisiklik) => onDonusum(seciliNesne.id, degisiklik)}
+          onBitir={onIslemBitti}
+        />
+      )}
+      {/* makeDefault: gizmo sürüklenirken drei bu kontrolü otomatik kapatır, kamera dönmez. */}
       <OrbitControls makeDefault />
     </Canvas>
   )
