@@ -32,14 +32,17 @@ body,
 }
 
 /* ---------- Yerleşim (CSS Grid) ----------
-   Üstte araç çubuğu (tüm genişlik), altta solda 3D görünüm, sağda yan panel. */
+   Üstte araç çubuğu (tüm genişlik). Altta solda 3D görünüm;
+   sağ sütunda üstte Outliner, altta Özellikler. */
 .duzen {
   display: grid;
-  grid-template-columns: 1fr 260px;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: 1fr 280px;
+  /* minmax(0, ...): satırın içeriği yüzünden büyüyüp sayfayı taşırmasını engeller */
+  grid-template-rows: auto minmax(0, 2fr) minmax(0, 3fr);
   grid-template-areas:
     'ust ust'
-    'viewport yan';
+    'viewport outliner'
+    'viewport ozellikler';
   gap: var(--bosluk);
   padding: var(--bosluk);
   height: 100%;
@@ -50,9 +53,21 @@ body,
 }
 .viewport {
   grid-area: viewport;
+  position: relative; /* İçindeki bilgi şeridi buna göre konumlansın */
 }
-.yan {
-  grid-area: yan;
+.outliner-panel {
+  grid-area: outliner;
+}
+.ozellikler-panel {
+  grid-area: ozellikler;
+}
+
+/* İçerik sığmazsa yan paneller kendi içinde kaysın.
+   ".panel.outliner-panel" (iki sınıf) yazıyoruz çünkü aşağıdaki ".panel" kuralı (tek sınıf)
+   dosyada daha sonra geliyor ve overflow: hidden diyor; eşit güçte olsaydı o kazanırdı. */
+.panel.outliner-panel,
+.panel.ozellikler-panel {
+  overflow-y: auto;
 }
 
 /* ---------- Paneller ----------
@@ -114,6 +129,107 @@ button:hover {
   border-color: #33ccff;
 }
 
+/* Seçili araç (Taşı / Döndür / Ölçekle) */
+button.aktif {
+  border-color: #33ccff;
+  background: #1f3a4d;
+}
+
+kbd {
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--yazi-soluk);
+  border: 1px solid var(--pasif-cerceve);
+  border-radius: 4px;
+  padding: 0 4px;
+  margin-left: 4px;
+}
+
+/* ---------- Özellikler paneli ---------- */
+.ozellikler .bos {
+  padding: 12px;
+  color: var(--yazi-soluk);
+}
+
+.ozellikler .alan {
+  padding: 8px 12px;
+}
+
+.ozellikler .alan-baslik {
+  margin-bottom: 4px;
+  color: var(--yazi-soluk);
+}
+
+.ozellikler .birim {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* X / Y / Z kutularını yan yana, eşit genişlikte diz */
+.ozellikler .uclu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.ozellikler .sayi {
+  display: flex;
+  align-items: center;
+  background: var(--panel-acik);
+  border: 1px solid var(--pasif-cerceve);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.ozellikler .sayi:focus-within {
+  border-color: #33ccff;
+}
+
+.ozellikler .eksen {
+  padding: 0 6px;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+/* Eksen harfleri sahnedeki eksen çizgileriyle aynı renkte */
+.eksen-x {
+  color: #e0505b;
+}
+.eksen-y {
+  color: #5cb85c;
+}
+.eksen-z {
+  color: #4f7fe0;
+}
+
+.ozellikler input {
+  font: inherit;
+  color: var(--yazi);
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px 4px 0;
+}
+
+.ozellikler .ad-girdisi {
+  background: var(--panel-acik);
+  border: 1px solid var(--pasif-cerceve);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+
+.ozellikler .ad-girdisi:focus {
+  border-color: #33ccff;
+}
+
+.ozellikler input[type='color'] {
+  height: 28px;
+  padding: 0;
+  cursor: pointer;
+}
+
 /* ---------- Outliner ---------- */
 .panel-baslik {
   padding: 8px 12px;
@@ -170,4 +286,30 @@ button:hover {
   background: none;
   border: none;
   padding: 0 4px;
+}
+
+/* ---------- Araç çubuğu ipucu ---------- */
+.arac-cubugu .ipucu {
+  margin-left: auto; /* Sağa yasla */
+  color: var(--yazi-soluk);
+  font-size: 12px;
+}
+
+/* ---------- Klavyeyle düzenleme bilgi şeridi ---------- */
+.islem-seridi {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%); /* Yatayda tam ortala */
+  padding: 6px 14px;
+  border-radius: var(--kose);
+  background: rgba(17, 17, 27, 0.85);
+  border: 1px solid var(--pasif-cerceve);
+  white-space: nowrap;
+  pointer-events: none; /* Şerit fare tıklamalarını engellemesin */
+}
+
+.islem-seridi .soluk {
+  color: var(--yazi-soluk);
+  font-size: 12px;
 }
