@@ -22,11 +22,11 @@ const EKSEN_SIRASI = { x: 0, y: 1, z: 2 }
 const SNAP = { tasi: 0.5, dondur: 15, olcek: 0.1 }
 const adimla = (deger, adim) => Math.round(deger / adim) * adim
 
-export default function ModalIslem({ tip, nesne, eksen, onEksenDegis, onGuncelle, onBitir }) {
+export default function ModalIslem({ tip, nesne, eksen, onEksenDegis, onGuncelle, onBitir, onIptal }) {
   const { camera, gl, get } = useThree()
 
   // İşlem başladığı andaki durum. useState(() => ...) sadece ilk çizimde çalışır;
-  // sonradan nesne değişse de "başlangıç" sabit kalır. İptalde buraya döneceğiz.
+  // sonradan nesne değişse de "başlangıç" sabit kalır; bütün hesaplar buna göre yapılır.
   const [baslangic] = useState(() => ({
     konum: nesne.konum,
     donus: nesne.donus,
@@ -41,9 +41,9 @@ export default function ModalIslem({ tip, nesne, eksen, onEksenDegis, onGuncelle
   // Onları aşağıdaki effect'in bağımlılıklarına koysaydık, fare her kıpırdadığında
   // (state değişir → App yeniden çizilir → yeni fonksiyonlar) effect baştan kurulurdu.
   // Ref'te tutunca effect sadece tip veya eksen değişince yeniden kurulur.
-  const geriCagir = useRef({ onGuncelle, onBitir, onEksenDegis })
+  const geriCagir = useRef({ onGuncelle, onBitir, onIptal, onEksenDegis })
   useLayoutEffect(() => {
-    geriCagir.current = { onGuncelle, onBitir, onEksenDegis }
+    geriCagir.current = { onGuncelle, onBitir, onIptal, onEksenDegis }
   })
 
   // İşlem sürerken kamera dönmesin. Kamera kontrolünü (OrbitControls) effect çalıştığı anda
@@ -65,6 +65,7 @@ export default function ModalIslem({ tip, nesne, eksen, onEksenDegis, onGuncelle
     // Fonksiyonları her çağrıldıkları anda ref'ten oku; böylece hep en günceli çalışır.
     const onGuncelle = (d) => geriCagir.current.onGuncelle(d)
     const onBitir = () => geriCagir.current.onBitir()
+    const iptal = () => geriCagir.current.onIptal()
     const onEksenDegis = (e) => geriCagir.current.onEksenDegis(e)
 
     // NDC (Normalized Device Coordinates): tuvalin sol kenarı -1, sağ kenarı +1;
@@ -111,7 +112,12 @@ export default function ModalIslem({ tip, nesne, eksen, onEksenDegis, onGuncelle
         let fark = simdi.sub(ilk)
         if (a) fark = a.clone().multiplyScalar(fark.dot(a))
         let konum = merkez.clone().add(fark).toArray()
-        if (snap) konum = konum.map((k) => adimla(k, SNAP.tasi))
+        // Eksen kilitliyse sadece o ekseni yuvarla; diğerleri olduğu gibi kalsın.
+        if (snap) {
+          konum = konum.map((k, j) =>
+            !a || j === EKSEN_SIRASI[eksen] ? adimla(k, SNAP.tasi) : k,
+          )
+        }
         onGuncelle({ konum: konum.map(yuvarla) })
       }
 
@@ -169,11 +175,6 @@ export default function ModalIslem({ tip, nesne, eksen, onEksenDegis, onGuncelle
     function fareHareket(e) {
       sonFare.current = ndcHesapla(e)
       hesapla(sonFare.current, e.ctrlKey)
-    }
-
-    function iptal() {
-      onGuncelle({ konum: baslangic.konum, donus: baslangic.donus, olcek: baslangic.olcek })
-      onBitir()
     }
 
     function tus(e) {
