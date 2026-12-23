@@ -119,7 +119,8 @@ export default function Ozellikler({ nesne, onGuncelle }) {
         <input
           type="color"
           value={nesne.renk}
-          onChange={(e) => guncelle({ renk: e.target.value })}
+          // Renk seçerken onlarca ara renk gelir; etiket sayesinde tek geri al adımı olurlar.
+          onChange={(e) => onGuncelle(nesne.id, { renk: e.target.value }, `renk-${nesne.id}`)}
         />
       </div>
     </div>

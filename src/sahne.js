@@ -6,16 +6,22 @@ export const NESNE_TURLERI = {
   kup: { ad: 'Küp', renk: '#4a90d9' },
   silindir: { ad: 'Silindir', renk: '#d98c4a' },
   kure: { ad: 'Küre', renk: '#5cb85c' },
+  kama: { ad: 'Kama', renk: '#a97bd6' }, // Eğimli yüzey: ön cam, rampa, çatı
+  koni: { ad: 'Koni', renk: '#d6c04a' },
+  halka: { ad: 'Halka', renk: '#8a93a6' }, // Direksiyon, lastik
 }
 
-let sonId = 0
+// Her nesneye benzersiz bir kimlik. Sayaç yerine zaman + rastgele sayı kullanıyoruz, çünkü sayaç
+// sayfa yenilenince sıfırlanır ve kaydedilmiş nesnelerin kimlikleriyle çakışırdı.
+export const yeniId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 
-// Blender gibi adlandırma: ilk nesne "Küp", sonrakiler "Küp.001", "Küp.002"...
-function yeniAd(tur, nesneler) {
-  const temelAd = NESNE_TURLERI[tur].ad
-  const ayniTurdenSayi = nesneler.filter((n) => n.tur === tur).length
-  if (ayniTurdenSayi === 0) return temelAd
-  return `${temelAd}.${String(ayniTurdenSayi).padStart(3, '0')}`
+// Blender gibi adlandırma: "Küp", "Küp.001", "Küp.002"... Kullanılmayan ilk adı bulur.
+function bosAd(istenen, nesneler) {
+  const kullanilan = new Set(nesneler.map((n) => n.ad))
+  const temelAd = istenen.replace(/\.\d{3}$/, '') // "Küp.001" → "Küp"
+  let ad = temelAd
+  for (let i = 1; kullanilan.has(ad); i++) ad = `${temelAd}.${String(i).padStart(3, '0')}`
+  return ad
 }
 
 // Yeni nesneler hep orijinde doğar, zeminin ÜSTÜNE oturarak.
@@ -25,17 +31,30 @@ function yeniAd(tur, nesneler) {
 const BASLANGIC_KONUMU = [0, 0.5, 0]
 
 export function nesneOlustur(tur, nesneler) {
-  sonId += 1
   return {
-    id: sonId,
+    id: yeniId(),
     tur,
-    ad: yeniAd(tur, nesneler),
+    ad: bosAd(NESNE_TURLERI[tur].ad, nesneler),
     // [...dizi]: her nesneye kendi kopyası; aynı diziyi paylaşsalardı biri değişince hepsi değişirdi.
     konum: [...BASLANGIC_KONUMU], // [x, y, z] birim
     donus: [0, 0, 0], // [x, y, z] DERECE (Three.js radyan ister; çeviriyi çizerken yapıyoruz)
     olcek: [1, 1, 1], // [x, y, z] çarpan: 2 = iki kat
     renk: NESNE_TURLERI[tur].renk,
     gorunur: true,
+  }
+}
+
+// Var olan bir nesnenin kopyası. Diziler paylaşılmasın diye onları da kopyalıyoruz.
+// kaydir: kopya X ekseninde kaç birim yana konsun.
+export function kopyaOlustur(nesne, nesneler, kaydir = 0) {
+  const [x, y, z] = nesne.konum
+  return {
+    ...nesne,
+    id: yeniId(),
+    ad: bosAd(nesne.ad, nesneler),
+    konum: [x + kaydir, y, z],
+    donus: [...nesne.donus],
+    olcek: [...nesne.olcek],
   }
 }
 

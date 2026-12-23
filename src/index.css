@@ -92,27 +92,26 @@ body,
     var(--aktif-cerceve) border-box;
 }
 
-/* ---------- Araç çubuğu ---------- */
+/* ---------- Araç çubuğu ----------
+   Dar ekranda gruplar alt satıra geçer, butonlar gruptan kopmaz. */
 .arac-cubugu {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 8px 20px;
   padding: 8px 12px;
 }
 
-.arac-cubugu .baslik {
-  font-weight: 600;
-}
-
-.arac-cubugu .ayrac {
-  width: 1px;
-  height: 20px;
-  background: var(--pasif-cerceve);
-  margin: 0 4px;
+.arac-cubugu .grup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .arac-cubugu .etiket {
   color: var(--yazi-soluk);
+  font-size: 12px;
+  margin-right: 2px;
 }
 
 button {
@@ -135,14 +134,10 @@ button.aktif {
   background: #1f3a4d;
 }
 
-kbd {
-  font-family: inherit;
-  font-size: 11px;
-  color: var(--yazi-soluk);
-  border: 1px solid var(--pasif-cerceve);
-  border-radius: 4px;
-  padding: 0 4px;
-  margin-left: 4px;
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  border-color: var(--pasif-cerceve);
 }
 
 /* ---------- Özellikler paneli ---------- */
@@ -286,13 +281,6 @@ kbd {
   background: none;
   border: none;
   padding: 0 4px;
-}
-
-/* ---------- Araç çubuğu ipucu ---------- */
-.arac-cubugu .ipucu {
-  margin-left: auto; /* Sağa yasla */
-  color: var(--yazi-soluk);
-  font-size: 12px;
 }
 
 /* ---------- Klavyeyle düzenleme bilgi şeridi ---------- */

@@ -21,7 +21,7 @@ export default function Outliner({ nesneler, seciliId, onSec, onGorunurlukDegist
               onClick={(e) => {
                 // Göz butonuna basmak satırı da seçmesin.
                 e.stopPropagation()
-                onGorunurlukDegistir(nesne.id)
+                onGorunurlukDegistir(nesne)
               }}
             >
               {nesne.gorunur ? '👁' : '—'}

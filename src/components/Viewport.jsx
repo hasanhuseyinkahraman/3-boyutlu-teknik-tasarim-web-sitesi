@@ -30,6 +30,7 @@ export default function Viewport({
   onDonusum,
   onEksenDegis,
   onIslemBitti,
+  onIslemIptal,
 }) {
   const seciliNesne = nesneler.find((n) => n.id === seciliId)
 
@@ -45,8 +46,8 @@ export default function Viewport({
         onSec(null)
       }}
     >
-      <ambientLight intensity={0.4} />
-      <directionalLight position={[5, 10, 5]} intensity={1.2} />
+      <ambientLight intensity={1.2} />
+      <directionalLight position={[5, 10, 7]} intensity={2.6} />
 
       {/* Listedeki her görünür nesne için bir 3D nesne çiz. key: React'in nesneleri ayırt etmesi için.
           Gizli nesneleri hiç çizmiyoruz; sadece görünmez yapsaydık tıklamaları yine yakalayabilirlerdi. */}
@@ -67,8 +68,8 @@ export default function Viewport({
         args={[20, 20]}
         cellSize={1}
         sectionSize={5}
-        cellColor="#3a3a3a"
-        sectionColor="#5a5a5a"
+        cellColor="#4a4a5c"
+        sectionColor="#74748c"
         infiniteGrid
         fadeDistance={IZGARA_YARICAP}
         // fadeFrom: ızgaranın soluklaşmaya başladığı merkez. 1 = kamera (kamerayla kayar), 0 = dünya orijini (sabit).
@@ -84,8 +85,9 @@ export default function Viewport({
           nesne={seciliNesne}
           eksen={eksen}
           onEksenDegis={onEksenDegis}
-          onGuncelle={(degisiklik) => onDonusum(seciliNesne.id, degisiklik)}
+          onGuncelle={(degisiklik) => onDonusum(seciliNesne.id, degisiklik, islem.id)}
           onBitir={onIslemBitti}
+          onIptal={onIslemIptal}
         />
       )}
       {/* makeDefault: gizmo sürüklenirken drei bu kontrolü otomatik kapatır, kamera dönmez. */}
