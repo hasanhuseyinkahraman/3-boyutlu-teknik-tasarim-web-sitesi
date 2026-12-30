@@ -63,12 +63,15 @@ export function ilkSahne() {
 
 // ---------- Dosya ----------
 
-export function dosyaOlarakIndir(nesneler) {
+export const sahneDosyasi = (nesneler) =>
+  new Blob([metneCevir(nesneler)], { type: 'application/json' })
+
+export function indir(dosya, ad) {
   // Blob: bellekte oluşturulan "sanal dosya". Ona geçici bir adres verip indirme linkine tıklatıyoruz.
-  const adres = URL.createObjectURL(new Blob([metneCevir(nesneler)], { type: 'application/json' }))
+  const adres = URL.createObjectURL(dosya)
   const link = document.createElement('a')
   link.href = adres
-  link.download = 'sahne.json'
+  link.download = ad
   link.click()
   URL.revokeObjectURL(adres)
 }

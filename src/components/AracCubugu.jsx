@@ -14,6 +14,8 @@ export default function AracCubugu({
   onYinele,
   onYeni,
   onIndir,
+  sahneBos,
+  onStl,
   onDosyaAc,
   onOrnekAraba,
 }) {
@@ -67,6 +69,9 @@ export default function AracCubugu({
         <button onClick={onYeni}>Yeni</button>
         <button onClick={() => dosyaRef.current.click()}>Aç</button>
         <button onClick={onIndir}>İndir</button>
+        <button disabled={sahneBos} onClick={onStl} title="3D yazıcı dosyası indir">
+          STL
+        </button>
         <button onClick={onOrnekAraba}>Örnek araba</button>
         <input
           ref={dosyaRef}

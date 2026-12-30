@@ -1,4 +1,16 @@
 // Seçili nesnenin özelliklerini gösteren ve düzenleten panel.
+// Kullanıcı milimetre görür; state'te birim ve ölçek durur. Çeviriyi burada, sınırda yapıyoruz.
+
+import { GEOMETRILER } from '../geometri.js'
+import { MM, yuvarla } from '../sahne.js'
+
+// Şeklin ölçeklenmemiş boyutu (mm). Halka dışında hepsi 100 x 100 x 100.
+function temelBoyut(tur) {
+  const geometri = GEOMETRILER[tur]
+  if (!geometri.boundingBox) geometri.computeBoundingBox()
+  const { min, max } = geometri.boundingBox
+  return ['x', 'y', 'z'].map((e) => yuvarla((max[e] - min[e]) * MM))
+}
 
 // Tek bir sayı kutusu.
 // Neden "kontrolsüz" (uncontrolled) input: Yazarken "-" veya "1," gibi ara durumlar sayı değildir.
@@ -72,6 +84,7 @@ export default function Ozellikler({ nesne, onGuncelle }) {
     )
   }
 
+  const temel = temelBoyut(nesne.tur)
   const guncelle = (degisiklik) => onGuncelle(nesne.id, degisiklik)
 
   return (
@@ -96,9 +109,9 @@ export default function Ozellikler({ nesne, onGuncelle }) {
 
       <UcluGirdi
         baslik="Konum"
-        birim="birim"
-        degerler={nesne.konum}
-        onDegis={(konum) => guncelle({ konum })}
+        birim="mm"
+        degerler={nesne.konum.map((k) => yuvarla(k * MM))}
+        onDegis={(mm) => guncelle({ konum: mm.map((k) => yuvarla(k / MM)) })}
       />
       <UcluGirdi
         baslik="Döndürme"
@@ -107,11 +120,11 @@ export default function Ozellikler({ nesne, onGuncelle }) {
         onDegis={(donus) => guncelle({ donus })}
       />
       <UcluGirdi
-        baslik="Ölçek"
-        birim="kat"
-        degerler={nesne.olcek}
-        min={0.01} // 0 ölçek nesneyi yok eder, negatif ölçek ters çevirir
-        onDegis={(olcek) => guncelle({ olcek })}
+        baslik="Boyut"
+        birim="mm"
+        degerler={nesne.olcek.map((o, i) => yuvarla(o * temel[i]))}
+        min={1} // 0 boyut nesneyi yok eder, negatif boyut ters çevirir
+        onDegis={(mm) => guncelle({ olcek: mm.map((b, i) => yuvarla(b / temel[i])) })}
       />
 
       <div className="alan">

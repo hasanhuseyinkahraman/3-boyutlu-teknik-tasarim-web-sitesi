@@ -98,7 +98,7 @@ body,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
+  gap: 8px 14px;
   padding: 8px 12px;
 }
 
@@ -120,7 +120,7 @@ button {
   background: var(--panel-acik);
   border: 1px solid var(--pasif-cerceve);
   border-radius: 6px;
-  padding: 4px 12px;
+  padding: 4px 10px;
   cursor: pointer;
 }
 
@@ -300,4 +300,31 @@ button:disabled {
 .islem-seridi .soluk {
   color: var(--yazi-soluk);
   font-size: 12px;
+}
+
+/* ---------- Görünüş düğmeleri (3D alanın sol üstünde) ---------- */
+.gorunus-dugmeleri {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6; /* Ölçü yazılarının üstünde kalsın */
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.olcek-bilgisi {
+  margin-left: 8px;
+  color: var(--yazi-soluk);
+  font-size: 12px;
+}
+
+/* ---------- Sahnedeki ölçü yazıları ---------- */
+.olcu {
+  padding: 1px 6px;
+  border: 1px solid;
+  border-radius: 4px;
+  background: var(--arka-plan);
+  font-size: 12px;
+  white-space: nowrap;
 }
