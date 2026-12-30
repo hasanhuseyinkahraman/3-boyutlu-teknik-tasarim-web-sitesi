@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ISLEM_TUSLARI, kopyaOlustur, nesneOlustur } from './sahne.js'
-import { dosyaOlarakIndir, metindenOku } from './kayit.js'
+import { GORUNUSLER, ISLEM_TUSLARI, kopyaOlustur, nesneOlustur } from './sahne.js'
+import { indir, metindenOku, sahneDosyasi } from './kayit.js'
 import { ornekAraba } from './ornekAraba.js'
+import { stlOlustur } from './stl.js'
 import { useSahne } from './useSahne.js'
 import AracCubugu from './components/AracCubugu.jsx'
 import Viewport from './components/Viewport.jsx'
@@ -21,6 +22,9 @@ export default function App() {
   const [mod, setMod] = useState(null) // Gizmo: null (kapalı) / translate / rotate / scale
   const [islem, setIslem] = useState(null) // Klavyeyle düzenleme: null ya da { id, tip }
   const [eksen, setEksen] = useState(null) // Düzenlemede kilitli eksen: null / 'x' / 'y' / 'z'
+
+  const [gorunus, setGorunus] = useState('3d') // 3d / on / ust / yan
+  const [olculerAcik, setOlculerAcik] = useState(true)
 
   const seciliNesne = nesneler.find((n) => n.id === seciliId) ?? null
 
@@ -76,7 +80,14 @@ export default function App() {
         e.preventDefault()
         return
       }
-      if (e.altKey || !seciliNesne) return
+      if (e.altKey) return
+
+      const yeniGorunus = GORUNUSLER.find((g) => g.tus === e.key)
+      if (yeniGorunus) {
+        setGorunus(yeniGorunus.gorunus)
+        return
+      }
+      if (!seciliNesne) return
 
       if (tus === 'delete') {
         sil()
@@ -117,7 +128,9 @@ export default function App() {
           onGeriAl={sahne.geriAl}
           onYinele={sahne.yinele}
           onYeni={() => sahneyiDegistir([])}
-          onIndir={() => dosyaOlarakIndir(nesneler)}
+          onIndir={() => indir(sahneDosyasi(nesneler), 'sahne.json')}
+          sahneBos={!nesneler.some((n) => n.gorunur)}
+          onStl={() => indir(stlOlustur(nesneler), 'tasarim.stl')}
           onDosyaAc={dosyaAc}
           onOrnekAraba={() => sahneyiDegistir(ornekAraba())}
         />
@@ -130,6 +143,8 @@ export default function App() {
           mod={mod}
           islem={islem}
           eksen={eksen}
+          gorunus={gorunus}
+          olculerAcik={olculerAcik}
           onSec={setSeciliId}
           onDonusum={sahne.guncelle}
           onEksenDegis={setEksen}
@@ -139,6 +154,26 @@ export default function App() {
             setIslem(null)
           }}
         />
+
+        <div className="gorunus-dugmeleri">
+          {GORUNUSLER.map((g) => (
+            <button
+              key={g.gorunus}
+              className={g.gorunus === gorunus ? 'aktif' : ''}
+              title={`Kısayol: ${g.tus}`}
+              onClick={() => setGorunus(g.gorunus)}
+            >
+              {g.ad}
+            </button>
+          ))}
+          <button
+            className={olculerAcik ? 'aktif' : ''}
+            onClick={() => setOlculerAcik(!olculerAcik)}
+          >
+            Ölçüler
+          </button>
+          <span className="olcek-bilgisi">1 kare = 100 mm</span>
+        </div>
 
         {/* Düzenleme sürerken ne yapıldığını ve nasıl bitirileceğini, yoksa kısayolları göster. */}
         <div className="islem-seridi">
@@ -159,7 +194,7 @@ export default function App() {
             <span className="soluk">
               {seciliNesne
                 ? 'G: taşı · R: döndür · S: ölçekle · Shift+D: çoğalt · Delete: sil · Ctrl+Z: geri al'
-                : 'Seçmek için bir nesneye tıkla · Sol tuşla döndür · Tekerlekle yakınlaş'}
+                : `Seçmek için tıkla · Sol tuşla ${gorunus === '3d' ? 'döndür' : 'kaydır'} · Tekerlekle yakınlaş · 0-3: görünüş`}
             </span>
           )}
         </div>

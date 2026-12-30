@@ -1,32 +1,7 @@
 import { useRef } from 'react'
 import { Outlines, TransformControls } from '@react-three/drei'
-import * as THREE from 'three'
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { GEOMETRILER } from '../geometri.js'
 import { dereceyiRadyana, radyaniDereceye, yuvarla } from '../sahne.js'
-
-// Kama, Three.js'te hazır yok: dik üçgen çizip 1 birim kalınlık vererek (extrude) üretiyoruz.
-// Dik kenarı -X tarafında, eğimi +X yönüne iner. Bütün kamalar bu tek geometriyi paylaşır.
-// mergeVertices şart: Outlines, köşeleri birleştirilmemiş geometrinin aslını değiştirip bozuyor.
-const kamaGeometrisi = mergeVertices(
-  new THREE.ExtrudeGeometry(
-    new THREE.Shape([
-      new THREE.Vector2(-0.5, -0.5),
-      new THREE.Vector2(0.5, -0.5),
-      new THREE.Vector2(-0.5, 0.5),
-    ]),
-    { depth: 1, bevelEnabled: false },
-  ).translate(0, 0, -0.5),
-)
-
-// Türe göre doğru geometriyi seçer. Hepsi 1 birim yükseklikte.
-function Geometri({ tur }) {
-  if (tur === 'silindir') return <cylinderGeometry args={[0.5, 0.5, 1, 32]} />
-  if (tur === 'kure') return <sphereGeometry args={[0.5, 32, 16]} />
-  if (tur === 'kama') return <primitive object={kamaGeometrisi} attach="geometry" />
-  if (tur === 'koni') return <coneGeometry args={[0.5, 1, 32]} />
-  if (tur === 'halka') return <torusGeometry args={[0.38, 0.12, 16, 48]} />
-  return <boxGeometry args={[1, 1, 1]} />
-}
 
 export default function SahneNesnesi({ nesne, secili, mod, onSec, onDonusum, gizmoRef }) {
   // ref: React'in değil, Three.js'in nesnesine (THREE.Mesh) doğrudan erişmek için.
@@ -64,7 +39,7 @@ export default function SahneNesnesi({ nesne, secili, mod, onSec, onDonusum, giz
           onSec(nesne.id)
         }}
       >
-        <Geometri tur={nesne.tur} />
+        <primitive object={GEOMETRILER[nesne.tur]} attach="geometry" />
         <meshStandardMaterial color={nesne.renk} />
         {/* thickness PİKSEL cinsinden: yakınlaşıp uzaklaşınca çerçeve hep aynı kalınlıkta görünür. */}
         {secili && <Outlines thickness={3} color="#ffa500" />}

@@ -1,6 +1,9 @@
 // Sahne verisiyle ilgili sabitler ve yardımcı fonksiyonlar.
 // Burada React veya 3D kodu yok; sadece "bir nesne neye benzer" sorusunun cevabı var.
 
+// Sahnedeki 1 birim (bir ızgara karesi) kaç milimetre?
+export const MM = 100
+
 // Eklenebilen nesne türleri. Arayüzdeki adları ve renkleri tek yerden yönetiyoruz.
 export const NESNE_TURLERI = {
   kup: { ad: 'Küp', renk: '#4a90d9' },
@@ -70,6 +73,14 @@ export const MODLAR = [
   { mod: 'translate', ad: 'Taşı' },
   { mod: 'rotate', ad: 'Döndür' },
   { mod: 'scale', ad: 'Ölçekle' },
+]
+
+// Görünüşler (teknik resimdeki gibi) ve klavye kısayolları.
+export const GORUNUSLER = [
+  { gorunus: '3d', ad: '3D', tus: '0' },
+  { gorunus: 'on', ad: 'Ön', tus: '1' },
+  { gorunus: 'ust', ad: 'Üst', tus: '2' },
+  { gorunus: 'yan', ad: 'Yan', tus: '3' },
 ]
 
 // Klavyeyle düzenleme (Blender'daki gibi): tuş → işlem tipi
